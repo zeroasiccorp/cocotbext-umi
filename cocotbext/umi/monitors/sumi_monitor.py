@@ -57,12 +57,14 @@ class SumiMonitor(BusMonitor):
                 else:
                     data_bytes = None
 
+                # response buses have no srcaddr (UMI README 3.3.1)
+                srcaddr = getattr(self.bus, "srcaddr", None)
                 self._recv(SumiTransaction(
                     cmd=sumi_cmd,
                     da=int(self.bus.dstaddr.value) if self.bus.dstaddr.value.is_resolvable
                     else None,
-                    sa=int(self.bus.srcaddr.value)
-                    if getattr(self.bus, "srcaddr", None) is not None and self.bus.srcaddr.value.is_resolvable
+                    sa=int(srcaddr.value)
+                    if srcaddr is not None and srcaddr.value.is_resolvable
                     else None,
                     data=data_bytes,
                     addr_width=self.addr_width
