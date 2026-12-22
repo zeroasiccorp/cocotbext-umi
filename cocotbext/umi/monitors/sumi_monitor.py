@@ -12,11 +12,11 @@ class SumiMonitor(BusMonitor):
         "valid",
         "cmd",
         "dstaddr",
-        "srcaddr",
         "data",
         "ready"
     ]
-    _optional_signals = []
+    # response channels have no srcaddr (UMI README 3.3.1)
+    _optional_signals = ["srcaddr"]
 
     def __init__(self, entity, name, clock, **kwargs):
         BusMonitor.__init__(self, entity, name, clock, **kwargs)
@@ -61,7 +61,8 @@ class SumiMonitor(BusMonitor):
                     cmd=sumi_cmd,
                     da=int(self.bus.dstaddr.value) if self.bus.dstaddr.value.is_resolvable
                     else None,
-                    sa=int(self.bus.srcaddr.value) if self.bus.srcaddr.value.is_resolvable
+                    sa=int(self.bus.srcaddr.value)
+                    if getattr(self.bus, "srcaddr", None) is not None and self.bus.srcaddr.value.is_resolvable
                     else None,
                     data=data_bytes,
                     addr_width=self.addr_width
