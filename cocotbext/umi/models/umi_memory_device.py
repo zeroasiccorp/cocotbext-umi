@@ -63,7 +63,7 @@ class UmiMemoryDevice:
             resp = SumiTransaction(
                 cmd=resp_cmd,
                 da=int(transaction.sa),
-                sa=int(transaction.da),
+                sa=0,  # responses have no srcaddr
                 data=transaction.data,
                 addr_width=transaction._addr_width
             )
@@ -88,7 +88,7 @@ class UmiMemoryDevice:
                 cmd_type=SumiCmdType.UMI_RESP_READ
             ),
             da=int(transaction.sa),
-            sa=int(transaction.da),
+            sa=0,  # responses have no srcaddr
             data=data
         )
         for sumi_trans in tumi_trans.to_sumi(data_bus_size=req_size, addr_width=self.aw):

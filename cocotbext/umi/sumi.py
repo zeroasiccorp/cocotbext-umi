@@ -286,9 +286,12 @@ class SumiTransaction:
         self._addr_width = addr_width
 
     def header_to_bytes(self) -> bytes:
-        return (bytes(self.cmd)
-                + int.to_bytes(int(self.da), length=self._addr_width//8, byteorder='little')
-                + int.to_bytes(int(self.sa), length=self._addr_width//8, byteorder='little'))
+        header = (bytes(self.cmd)
+                  + int.to_bytes(int(self.da), length=self._addr_width//8, byteorder='little'))
+        # Responses have no source address (UMI README 3.3.1)
+        if not self.cmd.is_response():
+            header += int.to_bytes(int(self.sa), length=self._addr_width//8, byteorder='little')
+        return header
 
     def to_lumi(self, lumi_size, inc_header=True, override_last=None):
         raw = self.data[:(int(self.cmd.len)+1 << int(self.cmd.size))]

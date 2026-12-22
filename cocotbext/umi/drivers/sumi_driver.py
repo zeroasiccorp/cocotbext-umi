@@ -15,12 +15,12 @@ class SumiDriver(ValidatedBusDriver):
         "valid",
         "cmd",
         "dstaddr",
-        "srcaddr",
         "data",
         "ready"
     ]
 
-    _optional_signals = []
+    # response channels have no srcaddr (UMI README 3.3.1)
+    _optional_signals = ["srcaddr"]
 
     def __init__(
         self,
@@ -84,7 +84,8 @@ class SumiDriver(ValidatedBusDriver):
                 byteorder="little"
             )
             self.bus.dstaddr.value = int(transaction.da)
-            self.bus.srcaddr.value = int(transaction.sa)
+            if getattr(self.bus, "srcaddr", None) is not None:
+                self.bus.srcaddr.value = int(transaction.sa)
             await clk_re
             if ready():
                 break
